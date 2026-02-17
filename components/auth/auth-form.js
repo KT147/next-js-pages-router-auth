@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import classes from "./auth-form.module.css";
 import { signIn } from "next-auth/react";
+import { useRouter } from "next/router";
 
 async function createUser(email, password) {
   const response = await fetch("/api/auth/signup", {
@@ -22,7 +23,8 @@ async function createUser(email, password) {
 
 function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);
-  const [error, setError] = useState()
+  const [error, setError] = useState();
+  const router = useRouter();
 
   const emailRef = useRef();
   const passwordRef = useRef();
@@ -41,17 +43,20 @@ function AuthForm() {
       const result = await signIn("credentials", {
         redirect: false,
         email: enteredEmail,
-        password: enteredPassword
-      })
+        password: enteredPassword,
+      });
+      if (result.ok) {
+        router.replace("/profile");
+      }
 
-      console.log(result)
+      console.log(result);
     } else {
       try {
         const result = await createUser(enteredEmail, enteredPassword);
-        console.log(result)
+        console.log(result);
       } catch (err) {
         console.log(err);
-        setError(err)
+        setError(err);
       }
     }
   }
